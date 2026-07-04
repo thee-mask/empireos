@@ -1,64 +1,63 @@
-import {
-  LayoutDashboard,
-  CandlestickChart,
-  Brain,
-  BookOpen,
-  BarChart3,
-  Target,
-  Crown,
-} from "lucide-react";
+import Link from "next/link";
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 min-h-screen bg-gray-900 border-r border-gray-800 text-white p-6">
-
+    <aside className="w-64 min-h-screen bg-gray-900 text-white p-6 border-r border-gray-800">
       <h1 className="text-3xl font-bold text-emerald-400">
         EmpireOS
       </h1>
 
-      <p className="text-gray-400 mt-2 text-sm">
+      <p className="text-gray-400 text-sm mt-2">
         Build Your Trading Empire
       </p>
 
-      <nav className="mt-10 space-y-5">
+      <nav className="mt-10 space-y-4">
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <LayoutDashboard size={20} />
-          <span>Dashboard</span>
-        </div>
+        <Link
+          href="/"
+          className="block hover:text-emerald-400"
+        >
+          🏠 Dashboard
+        </Link>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <CandlestickChart size={20} />
-          <span>Trades</span>
-        </div>
+        <Link
+          href="/trade/1023"
+          className="block hover:text-emerald-400"
+        >
+          📈 Trades
+        </Link>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <Target size={20} />
-          <span>Setups</span>
-        </div>
+        <Link
+          href="/login"
+          className="block hover:text-emerald-400"
+        >
+          🔑 Login
+        </Link>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <BookOpen size={20} />
-          <span>Knowledge</span>
-        </div>
+        <Link
+          href="/register"
+          className="block hover:text-emerald-400"
+        >
+          📝 Register
+        </Link>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <Brain size={20} />
-          <span>Psychology</span>
-        </div>
+        <p className="hover:text-emerald-400 cursor-pointer">
+          🎯 Setups
+        </p>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <BarChart3 size={20} />
-          <span>Analytics</span>
-        </div>
+        <p className="hover:text-emerald-400 cursor-pointer">
+          📚 Knowledge
+        </p>
 
-        <div className="flex items-center gap-3 cursor-pointer hover:text-emerald-400">
-          <Crown size={20} />
-          <span>The Emperor</span>
-        </div>
+        <p className="hover:text-emerald-400 cursor-pointer">
+          🧠 Psychology
+        </p>
+
+        <p className="hover:text-emerald-400 cursor-pointer">
+          📊 Analytics
+        </p>
 
       </nav>
-
     </aside>
   );
 }
