@@ -2,14 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+
 import { supabase } from "@/lib/supabase";
+import { getTrades } from "@/lib/trades";
+
+import type { Trade } from "@/types/trade";
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
 import StatsCards from "@/components/dashboard/StatsCards";
+import RecentTrades from "@/components/dashboard/RecentTrades";
 
 type UserData = {
-  email: string;
   fullName: string;
 };
 
@@ -21,8 +25,10 @@ export default function DashboardPage() {
 
   const [totalTrades, setTotalTrades] = useState(0);
   const [winRate, setWinRate] = useState(0);
-  const [tradesToday, setTradesToday] = useState(0);
+  const [profitLoss, setProfitLoss] = useState(0);
   const [currentStreak] = useState(0);
+
+  const [recentTrades, setRecentTrades] = useState<Trade[]>([]);
 
   useEffect(() => {
     async function loadDashboard() {
@@ -36,16 +42,15 @@ export default function DashboardPage() {
       }
 
       setUser({
-        email: session.user.email ?? "",
-        fullName: session.user.user_metadata?.full_name ?? "Trader",
+        fullName:
+          session.user.user_metadata?.full_name ?? "Trader",
       });
 
-      const { data: trades } = await supabase
-        .from("trades")
-        .select("*")
-        .eq("user_id", session.user.id);
+      try {
+        const trades = await getTrades(session.user.id);
 
-      if (trades) {
+        setRecentTrades(trades.slice(0, 5));
+
         setTotalTrades(trades.length);
 
         const wins = trades.filter(
@@ -59,14 +64,14 @@ export default function DashboardPage() {
 
         setWinRate(rate);
 
-        const today = new Date().toDateString();
-
-        const todayTrades = trades.filter(
-          (trade) =>
-            new Date(trade.created_at).toDateString() === today
+        const totalProfit = trades.reduce(
+          (sum, trade) => sum + Number(trade.profit_loss ?? 0),
+          0
         );
 
-        setTradesToday(todayTrades.length);
+        setProfitLoss(totalProfit);
+      } catch (error) {
+        console.error(error);
       }
 
       setLoading(false);
@@ -77,7 +82,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gray-950 text-white">
+      <main className="min-h-screen flex items-center justify-center bg-gray-950 text-white text-2xl">
         Loading...
       </main>
     );
@@ -88,17 +93,16 @@ export default function DashboardPage() {
       <Sidebar />
 
       <main className="flex-1 p-10">
-        <Header
-          fullName={user?.fullName ?? ""}
-          email={user?.email ?? ""}
-        />
+        <Header fullName={user?.fullName ?? ""} />
 
         <StatsCards
           totalTrades={totalTrades}
           winRate={winRate}
-          tradesToday={tradesToday}
+          profitLoss={profitLoss}
           currentStreak={currentStreak}
         />
+
+        <RecentTrades trades={recentTrades} />
       </main>
     </div>
   );

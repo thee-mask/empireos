@@ -1,14 +1,14 @@
 type StatsProps = {
   totalTrades: number;
   winRate: number;
-  tradesToday: number;
+  profitLoss: number;
   currentStreak: number;
 };
 
 export default function StatsCards({
   totalTrades,
   winRate,
-  tradesToday,
+  profitLoss,
   currentStreak,
 }: StatsProps) {
   const cards = [
@@ -21,8 +21,8 @@ export default function StatsCards({
       value: `${winRate}%`,
     },
     {
-      title: "Trades Today",
-      value: tradesToday,
+      title: "Profit / Loss",
+      value: profitLoss,
     },
     {
       title: "Current Streak",
@@ -37,9 +37,9 @@ export default function StatsCards({
           key={card.title}
           className="bg-gray-900 border border-gray-800 rounded-2xl p-6"
         >
-          <p className="text-gray-400 text-sm">{card.title}</p>
+          <p className="text-gray-400">{card.title}</p>
 
-          <h2 className="text-4xl font-bold text-emerald-400 mt-3">
+          <h2 className="text-4xl font-bold text-emerald-400 mt-4">
             {card.value}
           </h2>
         </div>
