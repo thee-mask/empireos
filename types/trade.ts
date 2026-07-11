@@ -17,9 +17,9 @@ export interface Trade {
 
   profit_loss: number;
 
-  rr_ratio: number;
+  rr_ratio?: number;
 
-  emotion: string;
+  emotion?: string;
 
   notes: string;
 

@@ -1,150 +1,102 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-
-import { supabase } from "@/lib/supabase";
-import { deleteTrade } from "@/lib/trades";
-
-import type { Trade } from "@/types/trade";
+import PremiumSidebar from "@/components/layout/PremiumSidebar";
 
 export default function TradesPage() {
-  const router = useRouter();
-
-  const [loading, setLoading] = useState(true);
-  const [trades, setTrades] = useState<Trade[]>([]);
-
-  useEffect(() => {
-    async function loadTrades() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        router.push("/login");
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("trades")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error(error);
-      } else {
-        setTrades(data as Trade[]);
-      }
-
-      setLoading(false);
-    }
-
-    loadTrades();
-  }, [router]);
-
-  async function handleDelete(id: string) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this trade?"
-    );
-
-    if (!confirmed) return;
-
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) return;
-
-    try {
-      await deleteTrade(id, session.user.id);
-
-      setTrades((prev) =>
-        prev.filter((trade) => trade.id !== id)
-      );
-    } catch (error) {
-      console.error(error);
-      alert("Failed to delete trade.");
-    }
-  }
-
-  if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-gray-950 text-white text-2xl">
-        Loading...
-      </main>
-    );
-  }
-
   return (
-    <main className="min-h-screen bg-gray-950 text-white p-10">
-      <div className="flex justify-between items-center mb-10">
-        <h1 className="text-5xl font-bold text-emerald-400">
-          Trade History
-        </h1>
+    <div className="flex min-h-screen bg-[#020617] text-white">
+      <PremiumSidebar />
 
-        <Link
-          href="/dashboard"
-          className="bg-emerald-500 hover:bg-emerald-600 px-5 py-3 rounded-lg"
-        >
-          Dashboard
-        </Link>
-      </div>
+      <main className="flex-1 p-10">
 
-      <div className="overflow-x-auto rounded-xl border border-gray-800">
-        <table className="w-full">
-          <thead className="bg-gray-900">
-            <tr>
-              <th className="p-4 text-left">Pair</th>
-              <th className="p-4 text-left">Direction</th>
-              <th className="p-4 text-left">Result</th>
-              <th className="p-4 text-left">Profit/Loss</th>
-              <th className="p-4 text-left">Date</th>
-              <th className="p-4 text-left">Actions</th>
-            </tr>
-          </thead>
+        {/* Header */}
+        <div className="mb-10">
+          <h1 className="text-5xl font-bold">
+            Trade Journal
+          </h1>
 
-          <tbody>
-            {trades.map((trade) => (
-              <tr
-                key={trade.id}
-                className="border-t border-gray-800"
-              >
-                <td className="p-4">{trade.pair}</td>
+          <p className="text-slate-400 mt-2">
+            Automatically imported trades from your connected brokers.
+          </p>
+        </div>
 
-                <td className="p-4">{trade.direction}</td>
+        {/* Stats */}
+        <div className="grid lg:grid-cols-4 gap-6 mb-10">
 
-                <td className="p-4">{trade.result}</td>
+          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+            <p className="text-slate-400">Today's Trades</p>
+            <h2 className="text-4xl font-bold text-cyan-400 mt-3">
+              0
+            </h2>
+          </div>
 
-                <td className="p-4">{trade.profit_loss}</td>
+          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+            <p className="text-slate-400">Winning Trades</p>
+            <h2 className="text-4xl font-bold text-emerald-400 mt-3">
+              0
+            </h2>
+          </div>
 
-                <td className="p-4">
-                  {new Date(
-                    trade.created_at
-                  ).toLocaleDateString()}
-                </td>
+          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+            <p className="text-slate-400">Losing Trades</p>
+            <h2 className="text-4xl font-bold text-red-400 mt-3">
+              0
+            </h2>
+          </div>
 
-                <td className="p-4 flex gap-3">
-                  <Link
-                    href={`/trades/edit/${trade.id}`}
-                    className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded"
+          <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+            <p className="text-slate-400">Profit / Loss</p>
+            <h2 className="text-4xl font-bold text-orange-400 mt-3">
+              $0.00
+            </h2>
+          </div>
+
+        </div>
+
+        {/* Trade Table */}
+        <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-8">
+
+          <h2 className="text-2xl font-bold mb-6">
+            Recent Trades
+          </h2>
+
+          <div className="overflow-x-auto">
+
+            <table className="w-full">
+
+              <thead>
+                <tr className="text-left text-slate-400 border-b border-slate-800">
+                  <th className="pb-4">Pair</th>
+                  <th className="pb-4">Direction</th>
+                  <th className="pb-4">Profit</th>
+                  <th className="pb-4">R:R</th>
+                  <th className="pb-4">Status</th>
+                  <th className="pb-4">Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="text-center py-16 text-slate-500"
                   >
-                    Edit
-                  </Link>
+                    No trades imported yet.
+                    <br />
+                    Connect your MT5 account to begin automatic syncing.
+                  </td>
+                </tr>
 
-                  <button
-                    onClick={() => handleDelete(trade.id)}
-                    className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </main>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </main>
+    </div>
   );
 }
